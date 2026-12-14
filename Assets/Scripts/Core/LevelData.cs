@@ -23,6 +23,9 @@ namespace ColorMelt.Core
         [Tooltip("Walk the player through the optimal solution step by step.")]
         public bool tutorial;
 
+        [Tooltip("Localization key of the tutorial's opening message. Empty: the general \"mix paints\" intro.")]
+        public string tutorialIntro = "";
+
         public List<RouteData> routes = new List<RouteData>();
 
         [Tooltip("Filled in by the level editor's solver. Used for star rating and hints.")]
