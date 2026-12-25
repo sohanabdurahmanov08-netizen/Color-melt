@@ -12,34 +12,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da6ce94f9ee67c040bb8f462588c8240, type: 3}
   m_Name: Level_93
   m_EditorClassIdentifier: Assembly-CSharp::ColorMelt.Core.LevelData
-  maxMoves: 11
+  maxMoves: 13
   tutorial: 0
   tutorialIntro: 
+  tutorialSteps: 0
+  difficulty: 0
   routes:
   - color: 12
     blocks:
     - color: 20
+      inner: 0
       position: 0.85
   - color: 20
     blocks:
     - color: 15
+      inner: 13
       position: 0.62
     - color: 12
+      inner: 0
       position: 0.88
   - color: 13
     blocks:
     - color: 20
+      inner: 0
       position: 0.85
   - color: 8
     blocks:
     - color: 13
+      inner: 0
       position: 0.85
   - color: 12
     blocks: []
   - color: 6
     blocks:
     - color: 17
+      inner: 6
       position: 0.62
     - color: 12
+      inner: 0
       position: 0.88
-  optimalMoves: 9
+  optimalMoves: 11
