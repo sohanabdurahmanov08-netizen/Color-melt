@@ -8,10 +8,12 @@ using UnityEngine;
 namespace ColorMelt.Gameplay
 {
     /// <summary>
-    /// Guided first level: walks the player through the solver's optimal
-    /// solution one tap at a time. Only the channel the step asks for can be
-    /// tapped, a pointer shows where, and each mix is explained. Enabled for
-    /// every LevelData with "Tutorial" ticked.
+    /// Guided levels: walks the player through the solver's optimal solution
+    /// one tap at a time. Only the channel the step asks for can be tapped, a
+    /// pointer shows where, and each mix is explained. Enabled for every
+    /// LevelData with "Tutorial" ticked: level 1 teaches mixing and the camera
+    /// pad, level 8 teaches pouring two neighbours into one channel (its
+    /// opening message comes from LevelData.tutorialIntro).
     ///
     /// Other levels that bring in block colours not seen on earlier levels
     /// open with a short banner showing their recipes, e.g. RED + WHITE = PINK.
@@ -45,7 +47,8 @@ namespace ColorMelt.Gameplay
             if (overlay == null) return;
             if (!level.Level.tutorial)
             {
-                ShowNewColours();
+                // The daily puzzle is not part of the level sequence, so nothing is "new" there.
+                if (!level.IsDaily) ShowNewColours();
                 return;
             }
 
@@ -117,13 +120,18 @@ namespace ColorMelt.Gameplay
         private IEnumerator Run(List<Move> solution)
         {
             IsRunning = true;
-            overlay.ShowMessage(Localization.Get("tutorial.intro"));
-            yield return new WaitForSeconds(1.6f);
+            var introKey = level.Level.tutorialIntro;
+            var customIntro = !string.IsNullOrEmpty(introKey);
+            overlay.ShowMessage(Localization.Get(customIntro ? introKey : "tutorial.intro"));
+            yield return new WaitForSeconds(customIntro ? 3f : 1.6f);
 
-            yield return TeachCameraPad();
+            // The camera pad is taught once, on the first level.
+            if (level.LevelIndex == 0)
+                yield return TeachCameraPad();
 
-            foreach (var move in solution)
+            for (var step = 0; step < solution.Count; step++)
             {
+                var move = solution[step];
                 var from = level.Routes[move.from];
                 var to = level.Routes[move.to];
 
@@ -154,11 +162,19 @@ namespace ColorMelt.Gameplay
 
                 var melts = preview.FindMeltable().Count > 0;
                 var meltsText = Localization.Format("tutorial.melts", mixed.RichName());
+                var waitingBlock = preview.FirstIntactBlock(move.to);
+                var addsMore = !melts && step + 1 < solution.Count && solution[step + 1].to == move.to &&
+                               waitingBlock >= 0 && !targetPaint.IsEmpty();
                 if (melts && !targetPaint.IsEmpty() && mixed != targetPaint)
                     overlay.ShowMessage(Localization.Format("tutorial.mix", from.SourceColor.RichName(),
                         targetPaint.RichName(), mixed.RichName()) + "\n" + meltsText);
                 else if (melts)
                     overlay.ShowMessage(meltsText);
+                else if (addsMore)
+                    // Half of a three-paint mix: the block needs one more colour.
+                    overlay.ShowMessage(Localization.Format("tutorial.add_more", from.SourceColor.RichName(),
+                        targetPaint.RichName(), mixed.RichName(),
+                        preview.BlockColor(new BlockRef(move.to, waitingBlock)).RichName()));
                 else
                     overlay.ShowMessage(Localization.Get("tutorial.keep_going"));
 

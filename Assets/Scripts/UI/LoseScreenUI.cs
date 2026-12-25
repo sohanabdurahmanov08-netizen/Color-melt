@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using ColorMelt.Gameplay;
 using ColorMelt.Meta;
@@ -9,8 +8,7 @@ using UnityEngine.UI;
 namespace ColorMelt.UI
 {
     /// <summary>
-    /// Defeat window with a second chance: extra moves for coins, or for a
-    /// rewarded ad when the player cannot afford them.
+    /// Defeat window with a second chance: extra moves for coins.
     /// </summary>
     public class LoseScreenUI : MonoBehaviour
     {
@@ -25,12 +23,10 @@ namespace ColorMelt.UI
         [Tooltip("Shows how close the player got, e.g. \"Only 2 blocks left!\"")]
         [SerializeField] private TMP_Text detailText;
 
-        private bool _leaving;
-
         private void Awake()
         {
-            retryButton?.onClick.AddListener(() => Leave(GameSession.Restart));
-            menuButton?.onClick.AddListener(() => Leave(GameSession.ToMenu));
+            retryButton?.onClick.AddListener(GameSession.Restart);
+            menuButton?.onClick.AddListener(GameSession.ToMenu);
             continueButton?.onClick.AddListener(Continue);
         }
 
@@ -42,7 +38,6 @@ namespace ColorMelt.UI
         private IEnumerator ShowRoutine()
         {
             yield return new WaitForSeconds(showDelay);
-            _leaving = false;
             RefreshContinue();
             RefreshDetail();
             window.Open();
@@ -53,9 +48,7 @@ namespace ColorMelt.UI
         {
             if (continueLabel == null) return;
             var config = GameConfig.Instance;
-            var price = Progress.Coins >= config.continueCost
-                ? Localization.Plural("count.coins", config.continueCost)
-                : Localization.Get("common.watch_ad");
+            var price = Localization.Plural("count.coins", config.continueCost);
             continueLabel.text = $"{Localization.Plural("count.moves_reward", config.continueMoves)}\n<size=70%>{price}</size>";
         }
 
@@ -70,26 +63,12 @@ namespace ColorMelt.UI
         private void Continue()
         {
             var config = GameConfig.Instance;
-            if (Progress.TrySpendCoins(config.continueCost))
+            if (!Progress.TrySpendCoins(config.continueCost))
             {
-                Resume(config.continueMoves);
+                Toast.Show(Localization.Get("toast.not_enough_coins"));
                 return;
             }
-
-            if (!RewardedAds.IsReady)
-            {
-                Toast.Show(Localization.Get("toast.ad_unavailable"));
-                return;
-            }
-            RewardedAds.Show("lose_continue", () => Resume(config.continueMoves));
-        }
-
-        /// <summary>Leaves the level; AdsConfig decides whether a lost level may end with an interstitial.</summary>
-        private void Leave(Action go)
-        {
-            if (_leaving) return;
-            _leaving = true;
-            InterstitialAds.AfterLevel(level.LevelIndex, false, go);
+            Resume(config.continueMoves);
         }
 
         private void Resume(int moves)

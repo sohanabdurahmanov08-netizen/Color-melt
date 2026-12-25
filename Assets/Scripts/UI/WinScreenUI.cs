@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using ColorMelt.Gameplay;
 using ColorMelt.Meta;
@@ -9,8 +8,7 @@ using UnityEngine.UI;
 namespace ColorMelt.UI
 {
     /// <summary>
-    /// Victory window: stars pop in one by one, the coin reward counts up and
-    /// can be doubled once through a rewarded ad.
+    /// Victory window: stars pop in one by one and the coin reward counts up.
     /// </summary>
     public class WinScreenUI : MonoBehaviour
     {
@@ -26,6 +24,7 @@ namespace ColorMelt.UI
 
         [Header("Reward")]
         [SerializeField] private TMP_Text rewardText;
+        [Tooltip("Old \"x2 for an ad\" button. The game has no ads, so it stays hidden.")]
         [SerializeField] private Button doubleButton;
 
         [Header("Navigation")]
@@ -33,13 +32,16 @@ namespace ColorMelt.UI
         [SerializeField] private Button menuButton;
 
         private LevelResult _result;
-        private bool _leaving;
 
         private void Awake()
         {
-            nextButton?.onClick.AddListener(() => Leave(GameSession.HasNextLevel ? GameSession.NextLevel : GameSession.ToMenu));
-            menuButton?.onClick.AddListener(() => Leave(GameSession.ToMenu));
-            doubleButton?.onClick.AddListener(DoubleReward);
+            nextButton?.onClick.AddListener(() =>
+            {
+                if (GameSession.HasNextLevel) GameSession.NextLevel();
+                else GameSession.ToMenu();
+            });
+            menuButton?.onClick.AddListener(GameSession.ToMenu);
+            if (doubleButton != null) doubleButton.gameObject.SetActive(false);
         }
 
         private void OnEnable() => level.Won += OnWon;
@@ -48,16 +50,7 @@ namespace ColorMelt.UI
         private void OnWon(LevelResult result)
         {
             _result = result;
-            _leaving = false;
             StartCoroutine(ShowRoutine());
-        }
-
-        /// <summary>Leaves the level, with an interstitial first if the ad pacing allows one.</summary>
-        private void Leave(Action go)
-        {
-            if (_leaving) return;
-            _leaving = true;
-            InterstitialAds.AfterLevel(level.LevelIndex, true, go);
         }
 
         private IEnumerator ShowRoutine()
@@ -70,8 +63,15 @@ namespace ColorMelt.UI
                 star.transform.localScale = Vector3.one;
             }
             if (rewardText != null) rewardText.text = "+0";
-            if (subtitleText != null) subtitleText.text = Localization.Format("win.subtitle", level.LevelIndex + 1);
-            if (doubleButton != null) doubleButton.gameObject.SetActive(false);
+            if (subtitleText != null)
+                subtitleText.text = level.IsDaily
+                    ? Localization.Get("win.daily_subtitle") +
+                      (_result.dailyBonus > 0
+                          ? "\n<size=70%>" + Localization.Get("win.daily_bonus") + " " +
+                            Localization.Plural("count.coins", _result.dailyBonus) + ", " +
+                            Localization.Plural("daily.plus_hints", DailyPuzzle.RewardHints) + "</size>"
+                          : "")
+                    : Localization.Format("win.subtitle", level.LevelIndex + 1);
 
             window.Open();
             AudioManager.PlayWin();
@@ -84,12 +84,6 @@ namespace ColorMelt.UI
             }
 
             yield return CountReward(0, _result.reward);
-
-            if (doubleButton != null && RewardedAds.IsReady)
-            {
-                doubleButton.gameObject.SetActive(true);
-                doubleButton.GetComponent<UIButtonFeedback>()?.Punch(6f);
-            }
         }
 
         private IEnumerator PopStar(Image star)
@@ -116,17 +110,6 @@ namespace ColorMelt.UI
                 yield return null;
             }
             rewardText.text = "+" + to;
-        }
-
-        private void DoubleReward()
-        {
-            doubleButton.interactable = false;
-            RewardedAds.Show("win_double", () =>
-            {
-                Progress.AddCoins(_result.reward);
-                doubleButton.gameObject.SetActive(false);
-                StartCoroutine(CountReward(_result.reward, _result.reward * 2));
-            }, () => doubleButton.interactable = true);
         }
     }
 }

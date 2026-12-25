@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6811706bc674908be94a068e60d8837, type: 3}
+  m_Name: DailyStyle
+  m_EditorClassIdentifier: Assembly-CSharp::ColorMelt.UI.DailyStyle
+  font: {fileID: 11400000, guid: bc2e17a8bfb295044949e7403451925c, type: 2}
+  buttonText: {fileID: 2100000, guid: 076c8f3f7fb57c34783227eb5ee07e5f, type: 2}
+  flatText: {fileID: 2100000, guid: ef7b64324122c9442a3ab741802d39c1, type: 2}
+  windowCard: {fileID: 21300000, guid: 4ecd2ee9f5f4c2142b0fe900c310708a, type: 3}
+  well: {fileID: 21300000, guid: 390f8c4ddaa00da4e903c5485651d452, type: 3}
+  pill: {fileID: 21300000, guid: 15c49f76a6d72b641afafe0eab752803, type: 3}
+  ribbon: {fileID: 21300000, guid: e8ce559cbd8a85a4385f4ac528c6237f, type: 3}
+  ribbonAlt: {fileID: 21300000, guid: d7aa97d1e73b99349b517ca2ebcab1d5, type: 3}
+  buttonGreen: {fileID: 21300000, guid: 7481f6efcaffc814ebb9d2332a67f7dd, type: 3}
+  buttonBlue: {fileID: 21300000, guid: 5fa7b63579f642347ac3b0d0200804b3, type: 3}
+  buttonYellow: {fileID: 21300000, guid: 0fb643b2993ccfa45924bd77f41cdcca, type: 3}
+  buttonOrange: {fileID: 21300000, guid: 36066b0939916934f82c0ff5bacd98c7, type: 3}
+  buttonPurple: {fileID: 21300000, guid: de4bf772a9de19d42b344000cc7e3390, type: 3}
+  buttonPink: {fileID: 21300000, guid: 1a7a39c1b4920a741977471cc9fbe928, type: 3}
+  buttonWhite: {fileID: 21300000, guid: 7baf77ff287ced8409a40801d3646f18, type: 3}
+  buttonGray: {fileID: 21300000, guid: 6ce48d9efac7a5948ab144f700ad81a8, type: 3}
+  coin: {fileID: 21300000, guid: 4e55dc4427754b1468292cf86afcfbe6, type: 3}
+  starOn: {fileID: 21300000, guid: 3e86da5a33a1ca14c91861e1c92e41cf, type: 3}
+  starOff: {fileID: 21300000, guid: 04f272d1d6c6b524bba1db0220ede3b4, type: 3}
+  iconClose: {fileID: 21300000, guid: 548e887d63db47443a58673d6faa3550, type: 3}
+  iconCheck: {fileID: 21300000, guid: 090334d911c6f5547a9483789713926a, type: 3}
+  iconDrop: {fileID: 21300000, guid: 73454a30845b5414db83cbce98d0afc7, type: 3}
+  iconBrush: {fileID: 21300000, guid: c584c73eab5eb6441bfb9f31441f27d0, type: 3}
+  iconHint: {fileID: 21300000, guid: d783383e351a48042acd915973c19b3e, type: 3}
+  iconFlag: {fileID: 21300000, guid: c26799541d769ca48b03f5f77fe97d84, type: 3}
+  iconHourglass: {fileID: 21300000, guid: 206e2c2c965e2b741866c5705ef9cc52, type: 3}
+  ink: {r: 0.16862746, g: 0.13725491, b: 0.3137255, a: 1}
+  mutedInk: {r: 0.47843137, g: 0.44705883, b: 0.61960787, a: 1}
+  dim: {r: 0.07, g: 0.05, b: 0.16, a: 0.72}
+  barBack: {r: 0.89411765, g: 0.8745098, b: 0.9607843, a: 1}
+  barFill: {r: 0.29803923, g: 0.7882353, b: 0.41960785, a: 1}

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace ColorMelt.UI
 {
-    /// <summary>Coin sink and source: buy hint packs, get free coins for an ad.</summary>
+    /// <summary>Coin sink: buy hint packs. The old free-coins-for-an-ad button stays hidden.</summary>
     public class ShopUI : MonoBehaviour
     {
         [SerializeField] private UIWindow window;
@@ -13,14 +13,27 @@ namespace ColorMelt.UI
         [SerializeField] private TMP_Text hintsText;
         [SerializeField] private Button buyHintsButton;
         [SerializeField] private TMP_Text buyHintsLabel;
+        [Tooltip("Old free-coins-for-an-ad button. The game has no ads, so it stays hidden.")]
         [SerializeField] private Button freeCoinsButton;
-        [SerializeField] private TMP_Text freeCoinsLabel;
 
         private void Awake()
         {
             closeButton?.onClick.AddListener(() => window?.Close());
             buyHintsButton?.onClick.AddListener(BuyHints);
-            freeCoinsButton?.onClick.AddListener(FreeCoins);
+            HideFreeCoins();
+        }
+
+        /// <summary>Hides the ad button and moves the hint pack into the middle of the space both used.</summary>
+        private void HideFreeCoins()
+        {
+            if (freeCoinsButton == null) return;
+            freeCoinsButton.gameObject.SetActive(false);
+            if (buyHintsButton == null) return;
+
+            var buy = (RectTransform)buyHintsButton.transform;
+            var free = (RectTransform)freeCoinsButton.transform;
+            if (buy.parent == free.parent)
+                buy.anchoredPosition = (buy.anchoredPosition + free.anchoredPosition) * 0.5f;
         }
 
         private void OnEnable()
@@ -45,9 +58,6 @@ namespace ColorMelt.UI
             if (buyHintsLabel != null)
                 buyHintsLabel.text = $"{Localization.Plural("count.hint_pack", config.hintPackSize)}\n" +
                                      $"<size=70%>{Localization.Plural("count.coins", config.hintPackCost)}</size>";
-            if (freeCoinsLabel != null)
-                freeCoinsLabel.text = $"{Localization.Plural("count.coins_reward", config.freeCoinsReward)}\n" +
-                                      $"<size=70%>{Localization.Get("common.watch_ad")}</size>";
         }
 
         private void BuyHints()
@@ -62,16 +72,6 @@ namespace ColorMelt.UI
             Progress.AddHints(config.hintPackSize);
             Achievements.Add(AchievementStat.HintPacksBought);
             Toast.Show(Localization.Plural("count.hints_added", config.hintPackSize));
-        }
-
-        private void FreeCoins()
-        {
-            if (!RewardedAds.IsReady)
-            {
-                Toast.Show(Localization.Get("toast.ad_unavailable"));
-                return;
-            }
-            RewardedAds.Show("shop_free_coins", () => Progress.AddCoins(GameConfig.Instance.freeCoinsReward));
         }
     }
 }

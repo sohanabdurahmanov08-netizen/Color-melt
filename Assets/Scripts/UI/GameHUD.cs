@@ -68,6 +68,7 @@ namespace ColorMelt.UI
             level.MovesChanged += OnMovesChanged;
             level.BlockMelted += OnBlockMelted;
             level.Poured += OnPoured;
+            DailyQuests.Completed += OnQuestCompleted;
             Progress.HintsChanged += OnHintsChanged;
             Progress.CoinsChanged += OnHintsChanged;
             Localization.Changed += RefreshLabels;
@@ -79,6 +80,7 @@ namespace ColorMelt.UI
             level.MovesChanged -= OnMovesChanged;
             level.BlockMelted -= OnBlockMelted;
             level.Poured -= OnPoured;
+            DailyQuests.Completed -= OnQuestCompleted;
             Progress.HintsChanged -= OnHintsChanged;
             Progress.CoinsChanged -= OnHintsChanged;
             Localization.Changed -= RefreshLabels;
@@ -95,7 +97,8 @@ namespace ColorMelt.UI
         private void RefreshLabels()
         {
             if (level.Level == null) return;
-            if (levelText != null) levelText.text = Localization.Format("hud.level", level.LevelIndex + 1);
+            if (levelText != null)
+                levelText.text = level.IsDaily ? Localization.Get("hud.daily") : Localization.Format("hud.level", level.LevelIndex + 1);
             if (movesText != null) movesText.text = Localization.Format("hud.moves", level.MovesLeft);
             RefreshHint();
         }
@@ -110,6 +113,9 @@ namespace ColorMelt.UI
         }
 
         private void OnPoured(Move move) => AudioManager.PlayPour();
+
+        private void OnQuestCompleted(DailyQuests.Quest quest) =>
+            Toast.Show(Localization.Get("daily.quest_done") + "\n<size=75%>" + DailyText.QuestTitle(quest) + "</size>");
 
         private void OnBlockMelted(RouteView route, BlockView block)
         {
@@ -151,6 +157,7 @@ namespace ColorMelt.UI
             }
 
             input.ShowHint(hint.Value);
+            level.NoteHintUsed();
             Achievements.Add(AchievementStat.HintsUsed);
         }
 

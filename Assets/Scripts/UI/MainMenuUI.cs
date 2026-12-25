@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace ColorMelt.UI
 {
-    /// <summary>Main menu: continue playing, level select, settings, shop, achievements.</summary>
+    /// <summary>Main menu: continue playing, level select, settings, shop, achievements and the daily hub.</summary>
     public class MainMenuUI : MonoBehaviour
     {
         [SerializeField] private Button playButton;
@@ -39,6 +39,11 @@ namespace ColorMelt.UI
 
             if (title != null) _titleScale = title.localScale;
             if (playPulse != null) _playScale = playPulse.localScale;
+
+            // The daily button sits between Play and the bottom row of buttons.
+            if (playButton != null)
+                DailyMenuButton.Create((RectTransform)playButton.transform,
+                    levelsButton != null ? (RectTransform)levelsButton.transform : null);
         }
 
         private void OnEnable()

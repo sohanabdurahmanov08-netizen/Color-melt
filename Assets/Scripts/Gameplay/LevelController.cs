@@ -11,13 +11,17 @@ namespace ColorMelt.Gameplay
     {
         public readonly int stars;
         public readonly int movesUsed;
+        /// <summary>All coins paid for the win, the daily puzzle bonus included.</summary>
         public readonly int reward;
+        /// <summary>Part of the reward that came from the daily puzzle (0 on ordinary levels).</summary>
+        public readonly int dailyBonus;
 
-        public LevelResult(int stars, int movesUsed, int reward)
+        public LevelResult(int stars, int movesUsed, int reward, int dailyBonus = 0)
         {
             this.stars = stars;
             this.movesUsed = movesUsed;
             this.reward = reward;
+            this.dailyBonus = dailyBonus;
         }
     }
 
@@ -50,6 +54,7 @@ namespace ColorMelt.Gameplay
         private Vector3 _cameraRestPosition;
         private bool _resolving;
         private bool _finished;
+        private bool _hintUsed;
 
         public event Action Started;
         public event Action<int> MovesChanged;
@@ -60,7 +65,10 @@ namespace ColorMelt.Gameplay
         public event Action Continued;
 
         public LevelData Level { get; private set; }
+        /// <summary>Index in the LevelDatabase; -1 for the daily puzzle.</summary>
         public int LevelIndex { get; private set; }
+        /// <summary>True when this is the daily puzzle rather than a numbered level.</summary>
+        public bool IsDaily { get; private set; }
         public FlowModel Model { get; private set; }
         public IReadOnlyList<RouteView> Routes => _routes;
         public Camera Camera => gameCamera;
@@ -90,8 +98,17 @@ namespace ColorMelt.Gameplay
 
         private void Start()
         {
-            LevelIndex = GameSession.LevelIndex;
-            Level = LevelDatabase.Instance != null ? LevelDatabase.Instance.Get(LevelIndex) : null;
+            IsDaily = GameSession.IsDaily;
+            if (IsDaily)
+            {
+                LevelIndex = -1;
+                Level = DailyPuzzle.TodayLevel;
+            }
+            else
+            {
+                LevelIndex = GameSession.LevelIndex;
+                Level = LevelDatabase.Instance != null ? LevelDatabase.Instance.Get(LevelIndex) : null;
+            }
 #if UNITY_EDITOR
             // "Play This Level" in a LevelData inspector leaves its path here.
             var editorLevel = testLevel;
@@ -102,7 +119,7 @@ namespace ColorMelt.Gameplay
                 var requestedLevel = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelData>(requested);
                 if (requestedLevel != null) editorLevel = requestedLevel;
             }
-            if (editorLevel != null)
+            if (editorLevel != null && !IsDaily)
             {
                 Level = editorLevel;
                 var index = LevelDatabase.Instance != null ? LevelDatabase.Instance.IndexOf(editorLevel) : -1;
@@ -153,6 +170,7 @@ namespace ColorMelt.Gameplay
             MovesChanged?.Invoke(MovesLeft);
             Poured?.Invoke(new Move(from, to));
             Achievements.Add(AchievementStat.Pours);
+            DailyQuests.Report(QuestStat.Pours);
 
             // Input stays free for set-up pours; it only locks while blocks
             // melt or when the last move has been spent.
@@ -170,6 +188,9 @@ namespace ColorMelt.Gameplay
             var solution = LevelSolver.Solve(Model.Clone());
             return solution != null && solution.Count > 0 ? solution[0] : (Move?)null;
         }
+
+        /// <summary>Called by the HUD when a hint is shown; the level no longer counts as won without hints.</summary>
+        public void NoteHintUsed() => _hintUsed = true;
 
         /// <summary>Adds moves after running out (continue booster).</summary>
         public void Continue(int extraMoves)
@@ -199,6 +220,9 @@ namespace ColorMelt.Gameplay
 
                 foreach (var block in meltable)
                 {
+                    var color = Model.BlockColor(block);
+                    if (color.IsTint()) DailyQuests.Report(QuestStat.MeltTints);
+                    if (color.IsShade()) DailyQuests.Report(QuestStat.MeltShades);
                     Model.Melt(block);
                     var route = _routes[block.route];
                     var view = route.Blocks[block.index];
@@ -209,6 +233,7 @@ namespace ColorMelt.Gameplay
                 }
                 chain += meltable.Count;
                 Achievements.Add(AchievementStat.BlocksMelted, meltable.Count);
+                DailyQuests.Report(QuestStat.MeltBlocks, meltable.Count);
 
                 yield return new WaitForSeconds(meltTime);
 
@@ -221,6 +246,8 @@ namespace ColorMelt.Gameplay
             _resolving = false;
             if (fromPour && chain > 0)
                 Achievements.ReportBest(AchievementStat.BestChain, chain);
+            if (fromPour && chain >= 2)
+                DailyQuests.Report(QuestStat.Combos);
 
             if (Model.AllMelted)
                 Win();
@@ -241,10 +268,20 @@ namespace ColorMelt.Gameplay
             var stars = config.StarsFor(MovesUsed, Level.optimalMoves);
             var reward = config.coinsPerWin + config.coinsPerStar * stars;
             Progress.AddCoins(reward);
-            Progress.CompleteLevel(LevelIndex, stars);
+
+            var dailyBonus = 0;
+            if (IsDaily)
+                dailyBonus = DailyPuzzle.Complete(stars);
+            else
+                Progress.CompleteLevel(LevelIndex, stars);
+
+            DailyQuests.Report(QuestStat.WinLevels);
+            if (stars >= 3) DailyQuests.Report(QuestStat.ThreeStarWins);
+            if (!_hintUsed) DailyQuests.Report(QuestStat.WinWithoutHints);
+
             // Also re-checks the level and star achievements.
             Achievements.ReportBest(AchievementStat.MovesLeftAtWin, MovesLeft);
-            Won?.Invoke(new LevelResult(stars, MovesUsed, reward));
+            Won?.Invoke(new LevelResult(stars, MovesUsed, reward + dailyBonus, dailyBonus));
         }
 
         private void Lose()

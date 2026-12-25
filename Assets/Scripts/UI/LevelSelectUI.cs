@@ -10,6 +10,8 @@ namespace ColorMelt.UI
     /// <summary>
     /// Fills the level grid from the LevelDatabase using a template button:
     /// number, earned stars and a locked look for levels not reached yet.
+    /// The grid scrolls vertically (the scroll view is added in code, around
+    /// the grid's own rect) and opens at the furthest unlocked level.
     /// </summary>
     public class LevelSelectUI : MonoBehaviour
     {
@@ -23,12 +25,16 @@ namespace ColorMelt.UI
         [SerializeField, Range(0f, 1f)] private float lockedAlpha = 0.4f;
         [Tooltip("Sprite for levels not reached yet. Without it they are faded by lockedAlpha.")]
         [SerializeField] private Sprite lockedSprite;
+        [Tooltip("Room under the last row for its stars, which hang below the buttons.")]
+        [SerializeField, Min(0f)] private float bottomPadding = 70f;
 
         private readonly List<Button> _buttons = new List<Button>();
+        private ScrollRect _scroll;
 
         private void Awake()
         {
             closeButton?.onClick.AddListener(() => window?.Close());
+            WrapInScrollView();
             if (template != null) template.gameObject.SetActive(false);
             if (window != null) window.Opened += Build;
         }
@@ -68,6 +74,64 @@ namespace ColorMelt.UI
             }
 
             CentreRows();
+            ScrollToUnlocked();
+        }
+
+        /// <summary>
+        /// Puts the grid inside a clipped, vertically scrolling viewport that
+        /// takes over the grid's place and size in the window.
+        /// </summary>
+        private void WrapInScrollView()
+        {
+            if (grid == null) return;
+            _scroll = grid.GetComponentInParent<ScrollRect>(true);
+            if (_scroll != null) return;
+
+            var viewport = new GameObject("Levels Scroll", typeof(RectTransform), typeof(RectMask2D), typeof(Image),
+                typeof(ScrollRect)).GetComponent<RectTransform>();
+            viewport.SetParent(grid.parent, false);
+            viewport.SetSiblingIndex(grid.GetSiblingIndex());
+            viewport.anchorMin = grid.anchorMin;
+            viewport.anchorMax = grid.anchorMax;
+            viewport.pivot = grid.pivot;
+            viewport.anchoredPosition = grid.anchoredPosition;
+            viewport.sizeDelta = grid.sizeDelta;
+            viewport.GetComponent<RectMask2D>().softness = new Vector2Int(0, 24);
+            // Invisible, but catches drags that start between the buttons.
+            viewport.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0f);
+
+            grid.SetParent(viewport, false);
+            grid.anchorMin = new Vector2(0f, 1f);
+            grid.anchorMax = new Vector2(1f, 1f);
+            grid.pivot = new Vector2(0.5f, 1f);
+            grid.anchoredPosition = Vector2.zero;
+            grid.sizeDelta = new Vector2(0f, viewport.sizeDelta.y);
+
+            _scroll = viewport.GetComponent<ScrollRect>();
+            _scroll.content = grid;
+            _scroll.viewport = viewport;
+            _scroll.horizontal = false;
+            _scroll.vertical = true;
+            _scroll.movementType = ScrollRect.MovementType.Elastic;
+            _scroll.elasticity = 0.1f;
+            _scroll.inertia = true;
+            _scroll.decelerationRate = 0.12f;
+            _scroll.scrollSensitivity = 40f;
+        }
+
+        /// <summary>Scrolls so the row of the furthest unlocked level is in the middle of the view.</summary>
+        private void ScrollToUnlocked()
+        {
+            var layout = grid.GetComponent<GridLayoutGroup>();
+            if (_scroll == null || layout == null || _buttons.Count == 0) return;
+
+            var columns = Mathf.Max(1, layout.constraintCount);
+            var row = Mathf.Min(Progress.UnlockedLevel, _buttons.Count - 1) / columns;
+            var centre = layout.padding.top + layout.cellSize.y * 0.5f + row * (layout.cellSize.y + layout.spacing.y);
+            var view = ((RectTransform)_scroll.transform).rect.height;
+            var maxOffset = Mathf.Max(0f, grid.sizeDelta.y - view);
+            _scroll.StopMovement();
+            grid.anchoredPosition = new Vector2(0f, Mathf.Clamp(centre - view * 0.5f, 0f, maxOffset));
         }
 
         /// <summary>
@@ -94,6 +158,12 @@ namespace ColorMelt.UI
                 rect.anchoredPosition = new Vector2((index % columns - (inRow - 1) * 0.5f) * step.x,
                     -layout.padding.top - cell.y * 0.5f - row * step.y);
             }
+
+            // The grid is the scroll content: make it as tall as its rows.
+            var rows = (_buttons.Count + columns - 1) / columns;
+            var height = layout.padding.top + rows * cell.y + Mathf.Max(0, rows - 1) * layout.spacing.y +
+                         Mathf.Max(layout.padding.bottom, bottomPadding);
+            grid.sizeDelta = new Vector2(grid.sizeDelta.x, height);
         }
 
         private void AddStars(Transform parent, int earned, bool unlocked)

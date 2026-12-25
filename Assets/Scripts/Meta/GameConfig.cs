@@ -26,7 +26,6 @@ namespace ColorMelt.Meta
         [Header("Shop")]
         public int hintPackSize = 3;
         public int hintPackCost = 60;
-        public int freeCoinsReward = 50;
 
         private static GameConfig _instance;
 
