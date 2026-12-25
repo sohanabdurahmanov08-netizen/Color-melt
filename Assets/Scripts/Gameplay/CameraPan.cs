@@ -37,20 +37,50 @@ namespace ColorMelt.Gameplay
         private readonly List<RaycastResult> _uiHits = new List<RaycastResult>();
         private RectTransform _pad;
         private Image _padImage;
+        private CanvasGroup _padGroup;
         private bool _highlighted;
         private bool _dragging;
         private Vector2 _lastPointer;
         private Vector2 _target;   // x: sideways, y: closer (world units)
         private Vector2 _current;
+        private bool _padVisible = true;
+        private float _padAlpha = 1f;
 
         /// <summary>Total distance dragged on the pad, in screen pixels.</summary>
         public float DragDistance { get; private set; }
 
-        /// <summary>Screen height share the board must leave free for the pad.</summary>
-        public float ReservedBottom => isActiveAndEnabled ? zone.yMax + boardGap : 0f;
+        /// <summary>World offset added on top of the framed pose, e.g. the win sequence's camera drop.</summary>
+        public Vector3 ExtraOffset { get; set; }
 
-        public Rect ScreenRect => new Rect(zone.x * Screen.width, zone.y * Screen.height,
-            zone.width * Screen.width, zone.height * Screen.height);
+        /// <summary>Fades the pad in or out; a hidden pad ignores drags.</summary>
+        public void SetPadVisible(bool visible)
+        {
+            _padVisible = visible;
+            if (!visible) _dragging = false;
+        }
+
+        /// <summary>The pad zone, lifted above the home indicator / gesture bar on phones that have one.</summary>
+        private Rect Zone
+        {
+            get
+            {
+                var lift = UI.SafeAreaInset.BottomShare;
+                return new Rect(zone.x, zone.y + lift, zone.width, zone.height);
+            }
+        }
+
+        /// <summary>Screen height share the board must leave free for the pad.</summary>
+        public float ReservedBottom => isActiveAndEnabled ? Zone.yMax + boardGap : 0f;
+
+        public Rect ScreenRect
+        {
+            get
+            {
+                var area = Zone;
+                return new Rect(area.x * Screen.width, area.y * Screen.height,
+                    area.width * Screen.width, area.height * Screen.height);
+            }
+        }
 
         public bool Contains(Vector2 screenPosition) => isActiveAndEnabled && ScreenRect.Contains(screenPosition);
 
@@ -86,12 +116,12 @@ namespace ColorMelt.Gameplay
 
             _current = Vector2.Lerp(_current, _target, 1f - Mathf.Exp(-smoothing * Time.unscaledDeltaTime));
             var t = cam.transform;
-            t.position = level.FramedPosition + t.right * _current.x + t.forward * _current.y;
+            t.position = level.FramedPosition + t.right * _current.x + t.forward * _current.y + ExtraOffset;
         }
 
         private void HandleInput()
         {
-            if (level == null || !level.IsFramed) return;
+            if (level == null || !level.IsFramed || !_padVisible) return;
 
             var pressed = TryGetPointer(out var pointer, out var pressedThisFrame);
             if (!pressed)
@@ -186,6 +216,17 @@ namespace ColorMelt.Gameplay
         {
             if (_pad == null) return;
 
+            var area = Zone;
+            if (_pad.anchorMin != area.min || _pad.anchorMax != area.max)
+            {
+                _pad.anchorMin = area.min;
+                _pad.anchorMax = area.max;
+            }
+
+            _padAlpha = Mathf.MoveTowards(_padAlpha, _padVisible ? 1f : 0f, Time.unscaledDeltaTime * 4f);
+            if (_padGroup == null) _padGroup = _pad.gameObject.AddComponent<CanvasGroup>();
+            if (_padGroup.alpha != _padAlpha) _padGroup.alpha = _padAlpha;
+
             var pulse = _highlighted ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f) : 0f;
             var alpha = _dragging ? 0.75f : Mathf.Lerp(PadColor.a, 0.9f, pulse);
             _padImage.color = new Color(PadColor.r, PadColor.g, PadColor.b, alpha);
@@ -207,8 +248,8 @@ namespace ColorMelt.Gameplay
 
             _pad = new GameObject("Pad", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
             _pad.SetParent(canvasObject.transform, false);
-            _pad.anchorMin = zone.min;
-            _pad.anchorMax = zone.max;
+            _pad.anchorMin = Zone.min;
+            _pad.anchorMax = Zone.max;
             _pad.offsetMin = _pad.offsetMax = Vector2.zero;
 
             _padImage = _pad.GetComponent<Image>();
