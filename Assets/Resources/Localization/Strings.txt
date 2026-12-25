@@ -194,3 +194,90 @@ ach.desc.CoinsEarned.one	Earn {0} coin	Заработайте {0} монету	{
 ach.desc.CoinsEarned.few		Заработайте {0} монеты	
 ach.desc.CoinsEarned.many		Заработайте {0} монет	
 ach.desc.CoinsEarned.other	Earn {0} coins		{0} ta tanga yig‘ing
+
+# Daily hub, quests, drop of the day and the colour quiz
+daily.button	DAILY	ЕЖЕДНЕВНО	KUNLIK
+daily.title	DAILY	ЕЖЕДНЕВНО	KUNLIK
+daily.new_in	New tasks in {0}	Новые задания через {0}	Yangi vazifalar {0} dan so‘ng
+daily.login_title	Daily gifts	Подарки за вход	Kunlik sovg‘alar
+daily.day	Day {0}	День {0}	{0}-kun
+daily.claim_coins	CLAIM +{0}	ЗАБРАТЬ +{0}	OLISH +{0}
+daily.come_back	Come back tomorrow!	Возвращайтесь завтра!	Ertaga qayting!
+daily.plus_hints.one	+{0} hint	+{0} подсказка	+{0} maslahat
+daily.plus_hints.few		+{0} подсказки	
+daily.plus_hints.many		+{0} подсказок	
+daily.plus_hints.other	+{0} hints		+{0} maslahat
+daily.quests_title	Today's tasks	Задания дня	Bugungi vazifalar
+daily.bonus	All tasks done:	Все задания:	Barcha vazifalar:
+daily.open	OPEN	ОТКРЫТЬ	OCHISH
+daily.locked	LOCKED	ЗАКРЫТО	YOPIQ
+daily.games_title	Daily games	Игры дня	Kunlik o‘yinlar
+daily.puzzle_title	DROP OF THE DAY	КАПЛЯ ДНЯ	KUN TOMCHISI
+daily.puzzle_done	Done! Come back tomorrow	Пройдено! Новая завтра	Bajarildi! Ertaga yangisi
+daily.streak.one	{0}-day streak	Серия: {0} день	Ketma-ket {0} kun
+daily.streak.few		Серия: {0} дня	
+daily.streak.many		Серия: {0} дней	
+daily.streak.other	{0}-day streak		Ketma-ket {0} kun
+daily.quiz_title	GUESS THE COLOUR	УГАДАЙ ЦВЕТ	RANGNI TOP
+daily.quiz_reward	Up to +{0} coins	До +{0} монет	+{0} tangagacha
+daily.quiz_practice	Practice round	Тренировка	Mashq
+daily.quiz_best	Best: {0}/{1}	Рекорд: {0}/{1}	Rekord: {0}/{1}
+daily.quest_done	Task complete!	Задание выполнено!	Vazifa bajarildi!
+hud.daily	Drop of the day	Капля дня	Kun tomchisi
+win.daily_subtitle	DROP OF THE DAY DONE!	КАПЛЯ ДНЯ ПРОЙДЕНА!	KUN TOMCHISI BAJARILDI!
+win.daily_bonus	Daily bonus:	Бонус дня:	Kunlik bonus:
+count.coins_added.one	+{0} coin!	+{0} монета!	+{0} tanga!
+count.coins_added.few		+{0} монеты!	
+count.coins_added.many		+{0} монет!	
+count.coins_added.other	+{0} coins!		+{0} tanga!
+
+# Daily quest titles. {0} is the target.
+quest.MeltBlocks.one	Melt {0} block	Растопите {0} блок	{0} ta blokni eriting
+quest.MeltBlocks.few		Растопите {0} блока	
+quest.MeltBlocks.many		Растопите {0} блоков	
+quest.MeltBlocks.other	Melt {0} blocks		{0} ta blokni eriting
+quest.MeltTints.one	Melt {0} light block	Растопите {0} светлый блок	{0} ta och rangli blokni eriting
+quest.MeltTints.few		Растопите {0} светлых блока	
+quest.MeltTints.many		Растопите {0} светлых блоков	
+quest.MeltTints.other	Melt {0} light blocks		{0} ta och rangli blokni eriting
+quest.MeltShades.one	Melt {0} dark block	Растопите {0} тёмный блок	{0} ta to‘q rangli blokni eriting
+quest.MeltShades.few		Растопите {0} тёмных блока	
+quest.MeltShades.many		Растопите {0} тёмных блоков	
+quest.MeltShades.other	Melt {0} dark blocks		{0} ta to‘q rangli blokni eriting
+quest.WinLevels.one	Beat {0} level	Пройдите {0} уровень	{0} ta bosqichni o‘ting
+quest.WinLevels.few		Пройдите {0} уровня	
+quest.WinLevels.many		Пройдите {0} уровней	
+quest.WinLevels.other	Beat {0} levels		{0} ta bosqichni o‘ting
+quest.ThreeStarWins.one	Get 3 stars on {0} level	Получите 3 звезды на {0} уровне	{0} ta bosqichda 3 yulduz oling
+quest.ThreeStarWins.few		Получите 3 звезды на {0} уровнях	
+quest.ThreeStarWins.many		Получите 3 звезды на {0} уровнях	
+quest.ThreeStarWins.other	Get 3 stars on {0} levels		{0} ta bosqichda 3 yulduz oling
+quest.Combos.one	Melt 2+ blocks with one pour {0} time	Растопите 2+ блока одним ходом {0} раз	Bir yurishda 2+ blokni {0} marta eriting
+quest.Combos.few		Растопите 2+ блока одним ходом {0} раза	
+quest.Combos.many		Растопите 2+ блока одним ходом {0} раз	
+quest.Combos.other	Melt 2+ blocks with one pour {0} times		Bir yurishda 2+ blokni {0} marta eriting
+quest.WinWithoutHints.one	Beat {0} level without hints	Пройдите {0} уровень без подсказок	Maslahatsiz {0} ta bosqichni o‘ting
+quest.WinWithoutHints.few		Пройдите {0} уровня без подсказок	
+quest.WinWithoutHints.many		Пройдите {0} уровней без подсказок	
+quest.WinWithoutHints.other	Beat {0} levels without hints		Maslahatsiz {0} ta bosqichni o‘ting
+quest.Pours.one	Make {0} pour	Сделайте {0} переливание	{0} marta bo‘yoq quying
+quest.Pours.few		Сделайте {0} переливания	
+quest.Pours.many		Сделайте {0} переливаний	
+quest.Pours.other	Make {0} pours		{0} marta bo‘yoq quying
+quest.DailyPuzzle.other	Beat the Drop of the Day	Пройдите «Каплю дня»	«Kun tomchisi»ni o‘ting
+quest.ColorQuiz.other	Get {0} right in Guess the Colour	Дайте {0} верных ответов в «Угадай цвет»	«Rangni top»da {0} ta to‘g‘ri javob bering
+
+# Colour quiz mini-game. {0}, {1} are numbers.
+quiz.title	GUESS THE COLOUR	УГАДАЙ ЦВЕТ	RANGNI TOP
+quiz.question	Question {0}/{1}	Вопрос {0}/{1}	Savol {0}/{1}
+quiz.score	Correct: {0}	Верно: {0}	To‘g‘ri: {0}
+quiz.which_colour	Which colour do they make?	Какой цвет получится?	Qaysi rang hosil bo‘ladi?
+quiz.which_recipe	What is it mixed from?	Из чего смешать этот цвет?	Bu rang nimadan aralashtiriladi?
+quiz.time_up	Time's up!	Время вышло!	Vaqt tugadi!
+quiz.result	{0}/{1}	{0}/{1}	{0}/{1}
+quiz.perfect	Perfect! You know every colour!	Идеально! Вы знаете все цвета!	Mukammal! Barcha ranglarni bilasiz!
+quiz.good	Well done!	Отличный результат!	Zo‘r natija!
+quiz.try_again	Keep practising!	Потренируйтесь ещё!	Yana mashq qiling!
+quiz.no_reward	Today's reward is already taken	Награда за сегодня уже получена	Bugungi mukofot olingan
+quiz.again	PLAY AGAIN	ЕЩЁ РАЗ	YANA O‘YNASH
+quiz.done	DONE	ГОТОВО	TAYYOR

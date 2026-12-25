@@ -115,6 +115,23 @@ namespace ColorMelt.Core
 
         public static bool IsEmpty(this ColorType color) => color == ColorType.None;
 
+        /// <summary>Number of pigments mixed into the paint: 1 for Red or White, 2 for Pink, 3 for Brown.</summary>
+        public static int PigmentCount(this ColorType color)
+        {
+            var count = 0;
+            for (var pigments = Paints[(int)color].pigments; pigments != 0; pigments &= pigments - 1)
+                count++;
+            return count;
+        }
+
+        /// <summary>A hue lightened with White, e.g. Pink or Mint.</summary>
+        public static bool IsTint(this ColorType color) =>
+            color != ColorType.Mud && (Paints[(int)color].pigments & W) != 0 && (Paints[(int)color].pigments & Hues) != 0;
+
+        /// <summary>A hue darkened with Black, e.g. Navy or Rust.</summary>
+        public static bool IsShade(this ColorType color) =>
+            color != ColorType.Mud && (Paints[(int)color].pigments & K) != 0 && (Paints[(int)color].pigments & Hues) != 0;
+
         /// <summary>True if this paint melts a block of the given colour.</summary>
         public static bool Melts(this ColorType paint, ColorType block) =>
             paint == block && paint != ColorType.None && paint != ColorType.Mud;

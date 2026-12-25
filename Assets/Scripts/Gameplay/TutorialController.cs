@@ -47,7 +47,8 @@ namespace ColorMelt.Gameplay
             if (overlay == null) return;
             if (!level.Level.tutorial)
             {
-                ShowNewColours();
+                // The daily puzzle is not part of the level sequence, so nothing is "new" there.
+                if (!level.IsDaily) ShowNewColours();
                 return;
             }
 

@@ -63,7 +63,15 @@ namespace ColorMelt.UI
                 star.transform.localScale = Vector3.one;
             }
             if (rewardText != null) rewardText.text = "+0";
-            if (subtitleText != null) subtitleText.text = Localization.Format("win.subtitle", level.LevelIndex + 1);
+            if (subtitleText != null)
+                subtitleText.text = level.IsDaily
+                    ? Localization.Get("win.daily_subtitle") +
+                      (_result.dailyBonus > 0
+                          ? "\n<size=70%>" + Localization.Get("win.daily_bonus") + " " +
+                            Localization.Plural("count.coins", _result.dailyBonus) + ", " +
+                            Localization.Plural("daily.plus_hints", DailyPuzzle.RewardHints) + "</size>"
+                          : "")
+                    : Localization.Format("win.subtitle", level.LevelIndex + 1);
 
             window.Open();
             AudioManager.PlayWin();
